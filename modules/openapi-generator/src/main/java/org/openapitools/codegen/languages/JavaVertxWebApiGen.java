@@ -31,17 +31,11 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 				.stability(Stability.EXPERIMENTAL)
 				.build();
 		
+		embeddedTemplateDir = templateDir = "JavaVertxWebApiGen";
+		
 		// set the output folder here
 		outputFolder = "generated-code" + File.separator + "java-vertx-web-api-service";
 		sourceFolder = "target" + File.separator + "generated-sources" + File.separator + "oasGenerator";
-		
-		modelTemplateFiles.clear();
-		modelTemplateFiles.put("model.mustache", ".java");
-		
-		apiTemplateFiles.clear();
-		apiTemplateFiles.put("api.mustache", ".java");
-		
-		embeddedTemplateDir = templateDir = "JavaVertxWebApiGen";
 		
 		// Define the available reactivity options. All APIs will be generated differently based on this
 		CliOption reactivityLibrary = new CliOption("reactivityLibrary", "The reactivity implementation to use for generated code. Choices include Mutiny, RxJava1, RxJava2, RxJava3, CompletionStage, and Vert.x Futures.");
@@ -119,8 +113,8 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 		modelTemplateFiles.put("model.mustache", ".java");
 		
 		apiTemplateFiles.clear();
-		apiTemplateFiles.put("api.mustache", ".java");
-		apiTemplateFiles.put("apiImpl.mustache", ".java");
+		apiTemplateFiles.put("api.mustache", "Impl.java");
+		apiTemplateFiles.put("apiInterface.mustache", ".java");
 		
 		String sourcePackageFolder = sourceFolder + File.separator + invokerPackage.replace(".", File.separator);
 		supportingFiles.clear();

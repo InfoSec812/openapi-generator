@@ -1,7 +1,8 @@
 package {{invokerPackage}};
 
 {{#serverVerticleImports}}
-import {{{.}}};{{/serverVerticleImports}}
+import {{{.}}};
+{{/serverVerticleImports}}
 import {{apiPackage}}.*;
 
 public class HttpServerVerticle extends AbstractVerticle {
