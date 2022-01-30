@@ -4,6 +4,8 @@ import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenType;
 import org.openapitools.codegen.SupportingFile;
+import org.openapitools.codegen.meta.GeneratorMetadata;
+import org.openapitools.codegen.meta.Stability;
 
 import java.io.File;
 import java.util.HashMap;
@@ -16,6 +18,19 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 	
 	public JavaVertxWebApiGen() {
 		super();
+		
+		generatorMetadata = GeneratorMetadata.newBuilder(generatorMetadata)
+				.stability(Stability.EXPERIMENTAL)
+				.build();
+		
+		// set the output folder here
+		outputFolder = "generated-code" + File.separator + "java-vertx-web-api-service";
+		
+		modelTemplateFiles.clear();
+		modelTemplateFiles.put("model.mustache", ".java");
+		
+		apiTemplateFiles.clear();
+		apiTemplateFiles.put("api.mustache", ".java");
 		
 		embeddedTemplateDir = templateDir = "JavaVertxWebApiGen";
 		
