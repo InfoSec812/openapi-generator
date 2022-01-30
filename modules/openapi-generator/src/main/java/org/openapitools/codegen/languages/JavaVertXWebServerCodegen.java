@@ -71,6 +71,8 @@ public class JavaVertXWebServerCodegen extends AbstractJavaCodegen {
         typeMapping.put("UUID", "String");
         typeMapping.put("date", "String");
         typeMapping.put("DateTime", "String");
+        typeMapping.put("LocalDateTime", "String");
+        typeMapping.put("OffsetDateTime", "String");
     }
 
     public CodegenType getTag() {
