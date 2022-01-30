@@ -110,11 +110,14 @@ public class JavaVertxWebApiGenTest {
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApi.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApi.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApiImpl.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/User.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Category.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Pet.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Tag.java");
     
-        output.deleteOnExit();
+        output.delete();
     }
 }
