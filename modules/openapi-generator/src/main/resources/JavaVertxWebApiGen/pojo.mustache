@@ -14,7 +14,6 @@ import io.vertx.codegen.annotations.DataObject;
 {{#useSwaggerAnnotations}}{{#description}}@ApiModel(description = "{{{.}}}"){{/description}}{{/useSwaggerAnnotations}}
 {{#vendorExtensions.x-java-class-annotations}}{{{.}}}
 {{/vendorExtensions.x-java-class-annotations}}
-{{>generatedAnnotation}}{{>additionalModelTypeAnnotations}}
 @DataObject
 public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}}{{#serializableModel}} implements Serializable{{/serializableModel}} {
   {{#vars}}{{#isEnum}}{{^isContainer}}

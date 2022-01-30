@@ -1,55 +1,131 @@
 package {{invokerPackage}};
 
-import io.vertx.core.AbstractVerticle;
-import io.vertx.core.Promise;
-import io.vertx.core.http.HttpServerOptions;
-import io.vertx.ext.web.Router;
-import io.vertx.ext.web.RoutingContext;
-import io.vertx.ext.web.openapi.RouterBuilder;
-import io.vertx.ext.web.openapi.RouterBuilderOptions;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-{{#apiInfo}}{{#apis}}
-import {{apiPackage}}.{{classname}}Handler;
-import {{apiPackage}}.{{classname}}Impl;{{/apis}}{{/apiInfo}}
+{{#serverVerticleImports}}
+import {{{.}}};{{/serverVerticleImports}}
+import {{apiPackage}}.*;
 
 public class HttpServerVerticle extends AbstractVerticle {
 
-    private static final Logger logger = LoggerFactory.getLogger(HttpServerVerticle.class);
     private static final String specFile = "src/main/resources/openapi.yaml";
 
-    {{#apiInfo}}{{#apis}}
-    private final {{classname}}Handler {{classVarName}}Handler = new {{classname}}Handler(new {{classname}}Impl());{{/apis}}{{/apiInfo}}
+{{#isMutiny}}
+    /**
+     * Initialize and bind the WebApiService instances and the load the OpenAPI contract
+     * @param sessionFactory The {@link Mutiny.SessionFactory} used in the WebApiService
+     *                       instances for interacting with the database
+     * @return A {@link Uni} which will resolve to a {@link RouterBuilder} on success
+     */
+    Uni<RouterBuilder> initOpenAPI() {
+        {{#apiInfo}}{{#apis}}
+        {{classname}}Impl svc{{classname}} = ({{classname}}){{classname}}.create(vertx.getDelegate());
+        ServiceBinder svc{{classname}}Binder = new ServiceBinder(vertx.getDelegate());
+        svc{{classname}}Binder.setAddress("{{eventBusAddrPrefix}}.{{classVarName}}").register({{classname}}.class, svc{{classname}});
+        {{/apis}}{{/apiInfo}}
 
+        return RouterBuilder.create(vertx, "openapi.yml");
+    }
+
+    /**
+     * Mount the WebApiServices to the OpenAPI RouterBuilder
+     * @param routerBuilder The {@link RouterBuilder} created from the OpenAPI contract
+     * @return a {@link Uni} which resolves to a {@link Router} on success
+     */
+    Uni<Router> mapRoutes(RouterBuilder routerBuilder) {
+        routerBuilder.mountServicesFromExtensions();
+
+        return Uni.createFrom().item(routerBuilder.createRouter());
+    }
+
+    /**
+     * With the provided Router, create an HTTP Server and mount the router
+     * @param router A {@link Router} with the OpenAPI endpoints handled by the
+     *               WebApiServices
+     * @return A {@link Uni} which resolves to a {@link HttpServer} on success
+     */
+    Uni<HttpServer> createServer(Router router) {
+        Router parentRouter = Router.router(vertx);
+        parentRouter.route().handler(CorsHandler.create("*"));
+        parentRouter.mountSubRouter("/", router);
+
+        return vertx.createHttpServer().requestHandler(parentRouter).listen(7080);
+    }
+
+    /**
+     * Initialize and start this Verticle
+     * @return A {@link Uni} which resolves successfully to a {@link Void} to indicate a successful start
+     */
     @Override
-    public void start(Promise<Void> startPromise) {
-        RouterBuilder.create(vertx, specFile)
-            .map(builder -> {
-              builder.setOptions(new RouterBuilderOptions()
-                  // For production use case, you need to enable this flag and provide the proper security handler
-                  .setRequireSecurityHandlers(false)
-              );
-              {{#apiInfo}}{{#apis}}
-              {{classVarName}}Handler.mount(builder);{{/apis}}{{/apiInfo}}
+    public Uni<Void> asyncStart() {
 
-              Router router = builder.createRouter();
-              router.errorHandler(400, this::validationFailureHandler);
+        // Run the entire chain of async operations and resolve the Verticle startup
+        return this.initOpenAPI()
+                    .chain(this::mapRoutes)
+                    .chain(this::createServer)
+                    .replaceWithVoid();
+    }{{/isMutiny}}
 
-              return router;
-            })
-            .compose(router ->
-                vertx.createHttpServer()
-                    .requestHandler(router)
-                    .listen(8080)
-            )
-            .onSuccess(server -> logger.info("Http verticle deploy successful"))
-            .onFailure(t -> logger.error("Http verticle failed to deploy", t))
-            // Complete the start promise
-            .<Void>mapEmpty().onComplete(startPromise);
-    }
+{{#isRxJava}}
+	@Override
+	public Completable rxStart() {
+		return initOpenAPI()
+				.flatMap(this::mapRoutes)
+				.flatMap(this::createServer)
+        .ignoreElement();
+	}
 
-    private void validationFailureHandler(RoutingContext rc) {
-         rc.response().setStatusCode(400)
-                 .end("Bad Request : " + rc.failure().getMessage());
-    }
+	Single<RouterBuilder> initOpenAPI() {
+        {{#apiInfo}}{{#apis}}
+        {{classname}}Impl svc{{classname}} = ({{classname}}){{classname}}.create(vertx.getDelegate());
+        ServiceBinder svc{{classname}}Binder = new ServiceBinder(vertx.getDelegate());
+        svc{{classname}}Binder.setAddress("{{vertxEventBusAddress}}").register({{classname}}.class, svc{{classname}});
+        {{/apis}}{{/apiInfo}}
+
+		return RouterBuilder.rxCreate(vertx, "openapi.yml");
+	}
+
+	Single<Router> mapRoutes(RouterBuilder routerBuilder) {
+		routerBuilder.mountServicesFromExtensions();
+		return Single.just(routerBuilder.createRouter());
+	}
+
+	Single<HttpServer> createServer(Router router) {
+		Router parentRouter = Router.router(vertx);
+		parentRouter.route().handler(CorsHandler.create("*"));
+		parentRouter.mountSubRouter("/", router);
+
+		return vertx.createHttpServer().requestHandler(parentRouter).rxListen(8080);
+	}{{/isRxJava}}
+
+{{#isVertxFutures}}
+	@Override
+	public void start(Promise<Void> startPromise) throws Exception {
+		initOpenAPI()
+				.compose(this::mapRoutes)
+				.compose(this::createServer)
+				.<Void>mapEmpty()
+				.onComplete(startPromise);
+	}
+
+	Future<RouterBuilder> initOpenAPI() {
+        {{#apiInfo}}{{#apis}}
+        {{classname}}Impl svc{{classname}} = ({{classname}}){{classname}}.create(vertx);
+        ServiceBinder svc{{classname}}Binder = new ServiceBinder(vertx);
+        svc{{classname}}Binder.setAddress("{{vertxEventBusAddress}}").register({{classname}}.class, svc{{classname}});
+        {{/apis}}{{/apiInfo}}
+
+		return RouterBuilder.create(vertx, "openapi.yml");
+	}
+
+	Future<Router> mapRoutes(RouterBuilder routerBuilder) {
+		routerBuilder.mountServicesFromExtensions();
+		return Future.succeededFuture(routerBuilder.createRouter());
+	}
+
+	Future<HttpServer> createServer(Router router) {
+		Router parentRouter = Router.router(vertx);
+		parentRouter.route().handler(CorsHandler.create("*"));
+		parentRouter.mountSubRouter("/", router);
+
+		return vertx.createHttpServer().requestHandler(parentRouter).listen(8080);
+	}{{/isVertxFutures}}
 }
