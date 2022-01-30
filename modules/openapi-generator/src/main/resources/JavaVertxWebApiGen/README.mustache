@@ -1,0 +1,21 @@
+{{^hideGenerationTimestamp}}
+Project generated on : {{generatedDate}}
+{{/hideGenerationTimestamp}}
+
+## Getting Started
+
+This document assumes you have maven available.
+
+To build the project using maven, run:
+
+```bash
+mvn package
+```
+
+To run the project in hot-reload/development mode:
+
+```bash
+mvn clean compile vertx:run
+```
+
+If all builds successfully, the server should run on [http://localhost:8080/](http://localhost:8080/)
