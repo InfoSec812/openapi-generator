@@ -1,0 +1,6 @@
+generatorName: java-vertx-web-api-service
+outputDir: samples/server/petstore/java/vertx/web/api/service
+inputSpec: modules/openapi-generator/src/test/resources/3_0/petstore.yaml
+templateDir: modules/openapi-generator/src/main/resources/JavaVertxWebApiGen
+additionalProperties:
+  hideGenerationTimestamp: "true"
