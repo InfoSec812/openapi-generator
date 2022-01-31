@@ -1,20 +1,16 @@
 package org.openapitools.codegen.languages;
 
 import io.swagger.v3.oas.models.media.Schema;
-import org.apache.commons.lang3.BooleanUtils;
 import org.openapitools.codegen.*;
 import org.openapitools.codegen.meta.GeneratorMetadata;
 import org.openapitools.codegen.meta.Stability;
-import org.openapitools.codegen.utils.ModelUtils;
 
 import java.io.File;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 	
 	public static final String MUTINY = "mutiny";
-	public static final String RX_JAVA_2 = "rxjava2";
 	public static final String RX_JAVA_3 = "rxjava3";
 	public static final String VERTX_FUTURES = "vertxFutures";
 	public static final String EVENT_BUS_ADDR_PREFIX = "eventBusAddrPrefix";
@@ -30,21 +26,25 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 	public JavaVertxWebApiGen() {
 		super();
 		
+		// Set the maturity attributes for the generator
 		generatorMetadata = GeneratorMetadata.newBuilder(generatorMetadata)
 				.stability(Stability.EXPERIMENTAL)
 				.build();
 		
+		// The directory under modules/openapi-generator/src/main/resources where the templates
+		// for this generator can be found
 		embeddedTemplateDir = templateDir = "JavaVertxWebApiGen";
 		
-		// set the output folder here
+		// Set the default output folder for this generator
 		outputFolder = "generated-code" + File.separator + "java-vertx-web-api-service";
+		
+		// Set the default source folder for generated code
 		sourceFolder = "target" + File.separator + "generated-sources" + File.separator + "oasGenerator";
 		
 		// Define the available reactivity options. All APIs will be generated differently based on this
 		CliOption reactivityLibrary = new CliOption("reactivityLibrary", "The reactivity implementation to use for generated code. Choices include Mutiny, RxJava1, RxJava2, RxJava3, CompletionStage, and Vert.x Futures.");
 		Map<String, String> reactivityOptions = new HashMap<>();
 		reactivityOptions.put(MUTINY, "SmallRye Mutiny with Uni and Multi");
-		reactivityOptions.put(RX_JAVA_2, "ReactiveX Extensions for Java v2");
 		reactivityOptions.put(RX_JAVA_3, "ReactiveX Extensions for Java v3");
 		reactivityOptions.put(VERTX_FUTURES, "Native Vert.x Future/ComposableFuture");
 		reactivityLibrary.setEnum(reactivityOptions);
@@ -162,20 +162,6 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 						"io.vertx.mutiny.ext.web.handler.CorsHandler",
 						"io.vertx.mutiny.ext.web.openapi.RouterBuilder",
 						"io.vertx.serviceproxy.ServiceBinder"
-				));
-				break;
-			case RX_JAVA_2:
-				additionalProperties.put(IS_RX_JAVA, Boolean.TRUE);
-				additionalProperties.put(IS_RX_JAVA_2, Boolean.TRUE);
-				verticleImports.addAll(Arrays.asList(
-						"io.vertx.reactivex.core.AbstractVerticle",
-						"io.reactivex.Completable",
-						"io.reactivex.Single",
-						"io.vertx.reactivex.core.AbstractVerticle",
-						"io.vertx.reactivex.core.http.HttpServer",
-						"io.vertx.reactivex.ext.web.Router",
-						"io.vertx.reactivex.ext.web.handler.CorsHandler",
-						"io.vertx.reactivex.ext.web.openapi.RouterBuilder"
 				));
 				break;
 			case RX_JAVA_3:

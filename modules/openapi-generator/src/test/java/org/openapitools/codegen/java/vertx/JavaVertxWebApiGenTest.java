@@ -162,52 +162,6 @@ public class JavaVertxWebApiGenTest {
     }
     
     @Test
-    public void testGenerateApiWithRxJava2() throws Exception {
-        Map<String, Object> properties = new HashMap<>();
-        properties.put("reactivityLibrary", JavaVertxWebApiGen.RX_JAVA_2);
-        properties.put("modelPackage", "xx.yyyyyy.model");
-        properties.put("apiPackage", "xx.yyyyyy.api");
-        properties.put("invokerPackage", "xx.yyyyyy");
-        
-        File output = Files.createTempDirectory("test").toFile();
-        
-        final CodegenConfigurator configurator = new CodegenConfigurator()
-            .setGeneratorName("java-vertx-web-api-gen")
-            .setAdditionalProperties(properties)
-            .setInputSpec("src/test/resources/3_0/petstore_oas3_test.yaml")
-            .setOutputDir(output.getAbsolutePath().replace("\\", "/"));
-        
-        final ClientOptInput clientOptInput = configurator.toClientOptInput();
-        DefaultGenerator generator = new DefaultGenerator(false);
-        List<File> files = generator.opts(clientOptInput).generate();
-        
-        // Ignore package-info.java files as they cannot be validated by javaparser
-        List<File> javaFilesWithoutPackageInfo = files
-            .stream()
-            .filter(f -> !f.getAbsolutePath().endsWith("package-info.java"))
-            .collect(Collectors.toList());
-        
-        validateJavaSourceFiles(javaFilesWithoutPackageInfo);
-        
-        TestUtils.ensureContainsFile(files, output, "src/main/resources/openapi.yaml");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApi.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApi.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApi.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApiImpl.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApiImpl.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApiImpl.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/package-info.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/User.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Category.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Pet.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Tag.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/HttpServerVerticle.java");
-        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/OpenAPILauncher.java");
-        
-        output.deleteOnExit();
-    }
-    
-    @Test
     public void testGenerateApiWithRxJava3() throws Exception {
         Map<String, Object> properties = new HashMap<>();
         properties.put("reactivityLibrary", JavaVertxWebApiGen.RX_JAVA_3);
