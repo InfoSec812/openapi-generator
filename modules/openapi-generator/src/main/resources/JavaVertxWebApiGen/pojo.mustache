@@ -1,6 +1,3 @@
-{{#useSwaggerAnnotations}}
-import io.swagger.annotations.*;
-{{/useSwaggerAnnotations}}
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -11,7 +8,6 @@ import io.vertx.codegen.annotations.DataObject;
 {{#discriminator}}{{>typeInfoAnnotation}}{{/discriminator}}{{#description}}/**
  * {{.}}
  **/{{/description}}
-{{#useSwaggerAnnotations}}{{#description}}@ApiModel(description = "{{{.}}}"){{/description}}{{/useSwaggerAnnotations}}
 {{#vendorExtensions.x-java-class-annotations}}{{{.}}}
 {{/vendorExtensions.x-java-class-annotations}}
 @DataObject
@@ -64,8 +60,6 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}}{{#serializableM
   {{#vendorExtensions.x-extra-annotation}}
   {{{.}}}
   {{/vendorExtensions.x-extra-annotation}}
-  {{#useSwaggerAnnotations}}
-  @ApiModelProperty({{#example}}example = "{{{.}}}", {{/example}}{{#required}}required = {{required}}, {{/required}}value = "{{{description}}}"){{/useSwaggerAnnotations}}
   @JsonProperty("{{baseName}}")
   {{#vendorExtensions.x-java-getter-annotations}}
   {{{.}}}

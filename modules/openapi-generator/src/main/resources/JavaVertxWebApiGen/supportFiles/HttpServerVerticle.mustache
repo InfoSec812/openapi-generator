@@ -10,12 +10,10 @@ public class HttpServerVerticle extends AbstractVerticle {
 {{#isMutiny}}
     /**
      * Initialize and bind the WebApiService instances and the load the OpenAPI contract
-     * @param sessionFactory The {@link Mutiny.SessionFactory} used in the WebApiService
-     *                       instances for interacting with the database
      * @return A {@link Uni} which will resolve to a {@link RouterBuilder} on success
      */
     Uni<RouterBuilder> initOpenAPI() {
-        {{#apiInfo}}{{#apis}}{{classname}}Impl svc{{classname}} = ({{classname}}){{classname}}.create(vertx.getDelegate());
+        {{#apiInfo}}{{#apis}}{{classname}}Impl svc{{classname}} = ({{classname}}Impl){{classname}}.create(vertx.getDelegate());
         ServiceBinder svc{{classname}}Binder = new ServiceBinder(vertx.getDelegate());
         svc{{classname}}Binder.setAddress("{{eventBusAddrPrefix}}.{{classVarName}}").register({{classname}}.class, svc{{classname}});
 
