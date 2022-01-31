@@ -47,6 +47,7 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 		reactivityOptions.put(RX_JAVA_3, "ReactiveX Extensions for Java v3");
 		reactivityOptions.put(VERTX_FUTURES, "Native Vert.x Future/ComposableFuture");
 		reactivityLibrary.setEnum(reactivityOptions);
+		reactivityLibrary.setDefault(VERTX_FUTURES);
 		cliOptions.add(reactivityLibrary);
 		
 		cliOptions.add(new CliOption(EVENT_BUS_ADDR_PREFIX, "The address part to prepend to the API tag to indicate the event bus address for API service proxies").defaultValue("services"));
@@ -124,6 +125,7 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 		supportingFiles.add(new SupportingFile("supportFiles/openapi.mustache", resourceFolder, "openapi.yaml"));
 		supportingFiles.add(new SupportingFile("supportFiles/package-info.mustache", apiPackageFolder, "package-info.java"));
 		supportingFiles.add(new SupportingFile("supportFiles/HttpServerVerticle.mustache", sourcePackageFolder, "HttpServerVerticle.java"));
+		supportingFiles.add(new SupportingFile("supportFiles/OpenAPILauncher.mustache", sourcePackageFolder, "OpenAPILauncher.java"));
 		supportingFiles.add(new SupportingFile("supportFiles/pom.mustache", "", "pom.xml"));
 		
 		supportingFiles.add(new SupportingFile("README.mustache", "", "README.md")
