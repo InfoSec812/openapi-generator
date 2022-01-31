@@ -62,8 +62,6 @@ org.openapitools.codegen.languages.JavaPlayFrameworkCodegen
 org.openapitools.codegen.languages.JavaUndertowServerCodegen
 org.openapitools.codegen.languages.JavaVertXServerCodegen
 org.openapitools.codegen.languages.JavaVertXWebServerCodegen
-org.openapitools.codegen.languages.JavaVertxWebApiGen
-org.openapitools.codegen.languages.JavaCamelServerCodegen
 org.openapitools.codegen.languages.JavaCXFServerCodegen
 org.openapitools.codegen.languages.JavaCXFExtServerCodegen
 org.openapitools.codegen.languages.JavaJAXRSCXFCDIServerCodegen
@@ -138,10 +136,5 @@ org.openapitools.codegen.languages.TypeScriptNodeClientCodegen
 org.openapitools.codegen.languages.TypeScriptReduxQueryClientCodegen
 org.openapitools.codegen.languages.TypeScriptRxjsClientCodegen
 org.openapitools.codegen.languages.WsdlSchemaCodegen
-<<<<<<< HEAD
-
 org.openapitools.codegen.languages.JavaCamelServerCodegen
-
 org.openapitools.codegen.languages.JavaVertxWebApiGen
-=======
->>>>>>> upstream/6.0.x
