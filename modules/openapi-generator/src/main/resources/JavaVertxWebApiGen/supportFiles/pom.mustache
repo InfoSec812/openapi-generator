@@ -10,8 +10,8 @@
   <name>{{appName}}</name>
   <properties>
     <vertx-maven-plugin.version>1.0.27</vertx-maven-plugin.version>
-    <vertx.version>4.2.3</vertx.version>
-    <mutiny.version>2.17.0</mutiny.version>
+    <vertx.version>4.2.3</vertx.version>{{#isMutiny}}
+    <mutiny.version>2.17.0</mutiny.version>{{/isMutiny}}
     <log4j.version>2.17.1</log4j.version>
     <jackson.version>2.11.4</jackson.version>
   </properties>
@@ -46,35 +46,17 @@
     </dependency>
     <dependency>
       <groupId>io.vertx</groupId>
-      <artifactId>vertx-sql-client</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.vertx</groupId>
       <artifactId>vertx-codegen</artifactId>
       <classifier>processor</classifier>
-    </dependency>
+    </dependency>{{#isRxJava2}}
     <dependency>
       <groupId>io.vertx</groupId>
-      <artifactId>vertx-pg-client</artifactId>
-    </dependency>
-<!-- CHOOSE THE DATABASE DRIVER OR INSERT YOUR OWN
+      <artifactId>vertx-rx-java2</artifactId>
+    </dependency>{{/isRxJava2}}{{#isRxJava3}}
     <dependency>
       <groupId>io.vertx</groupId>
-      <artifactId>vertx-mysql-client</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.vertx</groupId>
-      <artifactId>vertx-db2-client</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.vertx</groupId>
-      <artifactId>vertx-mssql-client</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.vertx</groupId>
-      <artifactId>vertx-jdbc-client</artifactId>
-    </dependency>
--->
+      <artifactId>vertx-rx-java3</artifactId>
+    </dependency>{{/isRxJava3}}{{#isMutiny}}
     <dependency>
       <groupId>io.smallrye.reactive</groupId>
       <artifactId>smallrye-mutiny-vertx-core</artifactId>
@@ -89,7 +71,7 @@
       <groupId>io.smallrye.reactive</groupId>
       <artifactId>smallrye-mutiny-vertx-web-openapi</artifactId>
       <version>${mutiny.version}</version>
-    </dependency>
+    </dependency>{{/isMutiny}}
   </dependencies>
   <build>
     <plugins>

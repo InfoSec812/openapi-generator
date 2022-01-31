@@ -1,38 +1,23 @@
 package org.openapitools.codegen.java.vertx;
 
-import io.swagger.parser.OpenAPIParser;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.servers.Server;
-import io.swagger.v3.parser.core.models.ParseOptions;
 import org.openapitools.codegen.*;
 import org.openapitools.codegen.config.CodegenConfigurator;
-import org.openapitools.codegen.java.jaxrs.JavaJaxrsBaseTest;
-import org.openapitools.codegen.languages.AbstractJavaJAXRSServerCodegen;
-import org.openapitools.codegen.languages.JavaClientCodegen;
 import org.openapitools.codegen.languages.JavaJAXRSSpecServerCodegen;
 import org.openapitools.codegen.languages.JavaVertxWebApiGen;
-import org.openapitools.codegen.languages.features.CXFServerFeatures;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-import static org.openapitools.codegen.TestUtils.assertFileContains;
 import static org.openapitools.codegen.TestUtils.validateJavaSourceFiles;
-import static org.openapitools.codegen.languages.AbstractJavaCodegen.JAVA8_MODE;
-import static org.openapitools.codegen.languages.AbstractJavaJAXRSServerCodegen.USE_TAGS;
-import static org.openapitools.codegen.languages.JavaJAXRSSpecServerCodegen.*;
-import static org.testng.Assert.assertTrue;
 
 /**
  * Unit-Test for {@link JavaJAXRSSpecServerCodegen}.
@@ -57,7 +42,7 @@ public class JavaVertxWebApiGenTest {
         codegen.preprocessOpenAPI(openAPI);
 
         Assert.assertEquals(codegen.additionalProperties().get(CodegenConstants.HIDE_GENERATION_TIMESTAMP), Boolean.FALSE);
-        Assert.assertEquals(codegen.isHideGenerationTimestamp(), false);
+        Assert.assertFalse(codegen.isHideGenerationTimestamp());
         Assert.assertEquals(codegen.modelPackage(), "org.openapitools.vertx.server.model");
         Assert.assertEquals(codegen.additionalProperties().get(CodegenConstants.MODEL_PACKAGE), "org.openapitools.vertx.server.model");
         Assert.assertEquals(codegen.apiPackage(), "org.openapitools.vertx.server.api");
@@ -75,7 +60,7 @@ public class JavaVertxWebApiGenTest {
         codegen.processOpts();
 
         Assert.assertEquals(codegen.additionalProperties().get(CodegenConstants.HIDE_GENERATION_TIMESTAMP), Boolean.TRUE);
-        Assert.assertEquals(codegen.isHideGenerationTimestamp(), true);
+        Assert.assertTrue(codegen.isHideGenerationTimestamp());
         Assert.assertEquals(codegen.modelPackage(), "xx.yyyyyyyy.model");
         Assert.assertEquals(codegen.additionalProperties().get(CodegenConstants.MODEL_PACKAGE), "xx.yyyyyyyy.model");
         Assert.assertEquals(codegen.apiPackage(), "xx.yyyyyyyy.api");
@@ -103,8 +88,14 @@ public class JavaVertxWebApiGenTest {
         final ClientOptInput clientOptInput = configurator.toClientOptInput();
         DefaultGenerator generator = new DefaultGenerator(false);
         List<File> files = generator.opts(clientOptInput).generate();
+        
+        // Ignore package-info.java files as they cannot be validated by javaparser
+        List<File> javaFilesWithoutPackageInfo = files
+                                                    .stream()
+                                                    .filter(f -> !f.getAbsolutePath().endsWith("package-info.java"))
+                                                    .collect(Collectors.toList());
     
-        validateJavaSourceFiles(files);
+        validateJavaSourceFiles(javaFilesWithoutPackageInfo);
     
         TestUtils.ensureContainsFile(files, output, "src/main/resources/openapi.yaml");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApi.java");
@@ -113,11 +104,148 @@ public class JavaVertxWebApiGenTest {
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApiImpl.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApiImpl.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/package-info.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/User.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Category.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Pet.java");
         TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Tag.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/HttpServerVerticle.java");
     
-        output.delete();
+        output.deleteOnExit();
+    }
+    
+    @Test
+    public void testGenerateApiWithVertxFutures() throws Exception {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("reactivityLibrary", JavaVertxWebApiGen.VERTX_FUTURES);
+        properties.put("modelPackage", "xx.yyyyyy.model");
+        properties.put("apiPackage", "xx.yyyyyy.api");
+        properties.put("invokerPackage", "xx.yyyyyy");
+        
+        File output = Files.createTempDirectory("test").toFile();
+        
+        final CodegenConfigurator configurator = new CodegenConfigurator()
+            .setGeneratorName("java-vertx-web-api-gen")
+            .setAdditionalProperties(properties)
+            .setInputSpec("src/test/resources/3_0/petstore_oas3_test.yaml")
+            .setOutputDir(output.getAbsolutePath().replace("\\", "/"));
+        
+        final ClientOptInput clientOptInput = configurator.toClientOptInput();
+        DefaultGenerator generator = new DefaultGenerator(false);
+        List<File> files = generator.opts(clientOptInput).generate();
+        
+        // Ignore package-info.java files as they cannot be validated by javaparser
+        List<File> javaFilesWithoutPackageInfo = files
+            .stream()
+            .filter(f -> !f.getAbsolutePath().endsWith("package-info.java"))
+            .collect(Collectors.toList());
+        
+        validateJavaSourceFiles(javaFilesWithoutPackageInfo);
+        
+        TestUtils.ensureContainsFile(files, output, "src/main/resources/openapi.yaml");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/package-info.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/User.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Category.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Pet.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Tag.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/HttpServerVerticle.java");
+        
+        output.deleteOnExit();
+    }
+    
+    @Test
+    public void testGenerateApiWithRxJava2() throws Exception {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("reactivityLibrary", JavaVertxWebApiGen.RX_JAVA_2);
+        properties.put("modelPackage", "xx.yyyyyy.model");
+        properties.put("apiPackage", "xx.yyyyyy.api");
+        properties.put("invokerPackage", "xx.yyyyyy");
+        
+        File output = Files.createTempDirectory("test").toFile();
+        
+        final CodegenConfigurator configurator = new CodegenConfigurator()
+            .setGeneratorName("java-vertx-web-api-gen")
+            .setAdditionalProperties(properties)
+            .setInputSpec("src/test/resources/3_0/petstore_oas3_test.yaml")
+            .setOutputDir(output.getAbsolutePath().replace("\\", "/"));
+        
+        final ClientOptInput clientOptInput = configurator.toClientOptInput();
+        DefaultGenerator generator = new DefaultGenerator(false);
+        List<File> files = generator.opts(clientOptInput).generate();
+        
+        // Ignore package-info.java files as they cannot be validated by javaparser
+        List<File> javaFilesWithoutPackageInfo = files
+            .stream()
+            .filter(f -> !f.getAbsolutePath().endsWith("package-info.java"))
+            .collect(Collectors.toList());
+        
+        validateJavaSourceFiles(javaFilesWithoutPackageInfo);
+        
+        TestUtils.ensureContainsFile(files, output, "src/main/resources/openapi.yaml");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/package-info.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/User.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Category.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Pet.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Tag.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/HttpServerVerticle.java");
+        
+        output.deleteOnExit();
+    }
+    
+    @Test
+    public void testGenerateApiWithRxJava3() throws Exception {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("reactivityLibrary", JavaVertxWebApiGen.RX_JAVA_3);
+        properties.put("modelPackage", "xx.yyyyyy.model");
+        properties.put("apiPackage", "xx.yyyyyy.api");
+        properties.put("invokerPackage", "xx.yyyyyy");
+        
+        File output = Files.createTempDirectory("test").toFile();
+        
+        final CodegenConfigurator configurator = new CodegenConfigurator()
+            .setGeneratorName("java-vertx-web-api-gen")
+            .setAdditionalProperties(properties)
+            .setInputSpec("src/test/resources/3_0/petstore_oas3_test.yaml")
+            .setOutputDir(output.getAbsolutePath().replace("\\", "/"));
+        
+        final ClientOptInput clientOptInput = configurator.toClientOptInput();
+        DefaultGenerator generator = new DefaultGenerator(false);
+        List<File> files = generator.opts(clientOptInput).generate();
+        
+        // Ignore package-info.java files as they cannot be validated by javaparser
+        List<File> javaFilesWithoutPackageInfo = files
+            .stream()
+            .filter(f -> !f.getAbsolutePath().endsWith("package-info.java"))
+            .collect(Collectors.toList());
+        
+        validateJavaSourceFiles(javaFilesWithoutPackageInfo);
+        
+        TestUtils.ensureContainsFile(files, output, "src/main/resources/openapi.yaml");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApi.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/UserApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/PetApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/StoreApiImpl.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/api/package-info.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/User.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Category.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Pet.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/model/Tag.java");
+        TestUtils.ensureContainsFile(files, output, "target/generated-sources/oasGenerator/xx/yyyyyy/HttpServerVerticle.java");
+        
+        output.deleteOnExit();
     }
 }

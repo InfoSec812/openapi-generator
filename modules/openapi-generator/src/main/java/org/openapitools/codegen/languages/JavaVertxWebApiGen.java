@@ -19,6 +19,8 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 	public static final String EVENT_BUS_ADDR_PREFIX = "eventBusAddrPrefix";
 	public static final String IS_MUTINY = "isMutiny";
 	public static final String IS_RX_JAVA = "isRxJava";
+	public static final String IS_RX_JAVA_2 = "isRxJava2";
+	public static final String IS_RX_JAVA_3 = "isRxJava3";
 	public static final String IS_VERTX_FUTURES = "isVertxFutures";
 	
 	protected String resourceFolder = "src/main/resources";
@@ -117,8 +119,10 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 		apiTemplateFiles.put("apiInterface.mustache", ".java");
 		
 		String sourcePackageFolder = sourceFolder + File.separator + invokerPackage.replace(".", File.separator);
+		String apiPackageFolder = sourceFolder + File.separator + apiPackage.replace(".", File.separator);
 		supportingFiles.clear();
 		supportingFiles.add(new SupportingFile("supportFiles/openapi.mustache", resourceFolder, "openapi.yaml"));
+		supportingFiles.add(new SupportingFile("supportFiles/package-info.mustache", apiPackageFolder, "package-info.java"));
 		supportingFiles.add(new SupportingFile("supportFiles/HttpServerVerticle.mustache", sourcePackageFolder, "HttpServerVerticle.java"));
 		supportingFiles.add(new SupportingFile("supportFiles/pom.mustache", "", "pom.xml"));
 		
@@ -128,6 +132,8 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 		List<String> verticleImports = new ArrayList<>();
 		additionalProperties.put(IS_MUTINY, Boolean.FALSE);
 		additionalProperties.put(IS_RX_JAVA, Boolean.FALSE);
+		additionalProperties.put(IS_RX_JAVA_2, Boolean.FALSE);
+		additionalProperties.put(IS_RX_JAVA_3, Boolean.FALSE);
 		additionalProperties.put(IS_VERTX_FUTURES, Boolean.FALSE);
 		
 		switch ((String)additionalProperties.getOrDefault("reactivityLibrary", VERTX_FUTURES)) {
@@ -145,6 +151,7 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 				break;
 			case RX_JAVA_2:
 				additionalProperties.put(IS_RX_JAVA, Boolean.TRUE);
+				additionalProperties.put(IS_RX_JAVA_2, Boolean.TRUE);
 				verticleImports.addAll(Arrays.asList(
 						"io.vertx.reactivex.core.AbstractVerticle",
 						"io.reactivex.Completable",
@@ -158,6 +165,7 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 				break;
 			case RX_JAVA_3:
 				additionalProperties.put(IS_RX_JAVA, Boolean.TRUE);
+				additionalProperties.put(IS_RX_JAVA_3, Boolean.TRUE);
 				verticleImports.addAll(Arrays.asList(
 						"io.vertx.rxjava3.core.AbstractVerticle",
 						"io.reactivex.rxjava3.core.Completable",
