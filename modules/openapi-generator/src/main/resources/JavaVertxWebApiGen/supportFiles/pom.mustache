@@ -86,18 +86,15 @@
             </goals>
             <phase>generate-sources</phase>
             <configuration>
-              <generatorName>java-vertx-web</generatorName>
-              <generateModels>false</generateModels>
-              <generateApis>true</generateApis>
+              <generatorName>java-vertx-web-api-gen</generatorName>
               <generateSupportingFiles>true</generateSupportingFiles>
-              <apiPackage>com.zanclus.api.services</apiPackage>
-              <modelPackage>com.zanclus.models</modelPackage>
-              <apisToGenerate>Bills,Cashflow,Income,System</apisToGenerate>
+              <apiPackage>{{apiPackage}}</apiPackage>
+              <modelPackage>{{modelPackage}}</modelPackage>
               <inputSpec>${project.basedir}/src/main/resources/openapi.yml</inputSpec>
               <output>${project.basedir}</output>
-              <templateDirectory>${project.basedir}/templates</templateDirectory>
               <configOptions>
-                <sourceFolder>src/gen/java</sourceFolder>
+                {{#configOptions}}
+                <{{left}}>{{right}}</{{left}}>{{/configOptions}}
               </configOptions>
             </configuration>
           </execution>
@@ -133,7 +130,7 @@
             </goals>
             <configuration>
               <directories>
-                <directory>${project.basedir}/src/gen/java</directory>
+                <directory>{{sourceFolder}}</directory>
               </directories>
             </configuration>
           </execution>
@@ -154,8 +151,8 @@
         </executions>
         <configuration>
           <redeploy>true</redeploy>
-          <verticle>com.zanclus.api.MainVerticle</verticle>
-          <launcher>com.zanclus.BudjetLauncher</launcher>
+          <verticle>{{invokerPackage}}.HttpServerVerticle</verticle>
+          <launcher>{{invokerPackage}}.OpenAPILauncher</launcher>
         </configuration>
       </plugin>
     </plugins>
