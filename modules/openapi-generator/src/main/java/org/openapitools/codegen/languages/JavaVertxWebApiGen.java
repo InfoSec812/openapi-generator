@@ -1,14 +1,15 @@
 package org.openapitools.codegen.languages;
 
-import org.openapitools.codegen.CliOption;
-import org.openapitools.codegen.CodegenConstants;
-import org.openapitools.codegen.CodegenType;
-import org.openapitools.codegen.SupportingFile;
+import io.swagger.v3.oas.models.media.Schema;
+import org.apache.commons.lang3.BooleanUtils;
+import org.openapitools.codegen.*;
 import org.openapitools.codegen.meta.GeneratorMetadata;
 import org.openapitools.codegen.meta.Stability;
+import org.openapitools.codegen.utils.ModelUtils;
 
 import java.io.File;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 	
@@ -96,13 +97,23 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 	}
 	
 	@Override
+	public CodegenModel fromModel(String name, Schema model) {
+		CodegenModel codegenModel = super.fromModel(name, model);
+		codegenModel.imports.remove("ApiModel");
+		codegenModel.imports.remove("ApiModelProperty");
+		codegenModel.imports.add("JsonProperty");
+		codegenModel.imports.add("JsonObject");
+		return codegenModel;
+	}
+	
+	@Override
 	public void processOpts() {
 		super.processOpts();
 		
 		apiTestTemplateFiles.clear();
 		
-		importMapping.remove("JsonCreator");
-		importMapping.remove("com.fasterxml.jackson.annotation.JsonProperty");
+		importMapping.remove("ApiModel");
+		importMapping.remove("ApiModelProperty");
 		importMapping.put("JsonInclude", "com.fasterxml.jackson.annotation.JsonInclude");
 		importMapping.put("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty");
 		importMapping.put("JsonValue", "com.fasterxml.jackson.annotation.JsonValue");
@@ -121,9 +132,11 @@ public class JavaVertxWebApiGen extends AbstractJavaCodegen {
 		
 		String sourcePackageFolder = sourceFolder + File.separator + invokerPackage.replace(".", File.separator);
 		String apiPackageFolder = sourceFolder + File.separator + apiPackage.replace(".", File.separator);
+		String modelsPackageFolder = sourceFolder + File.separator + modelPackage.replace(".", File.separator);
 		supportingFiles.clear();
 		supportingFiles.add(new SupportingFile("supportFiles/openapi.mustache", resourceFolder, "openapi.yaml"));
-		supportingFiles.add(new SupportingFile("supportFiles/package-info.mustache", apiPackageFolder, "package-info.java"));
+		supportingFiles.add(new SupportingFile("supportFiles/api-package-info.mustache", apiPackageFolder, "package-info.java"));
+		supportingFiles.add(new SupportingFile("supportFiles/models-package-info.mustache", modelsPackageFolder, "package-info.java"));
 		supportingFiles.add(new SupportingFile("supportFiles/HttpServerVerticle.mustache", sourcePackageFolder, "HttpServerVerticle.java"));
 		supportingFiles.add(new SupportingFile("supportFiles/OpenAPILauncher.mustache", sourcePackageFolder, "OpenAPILauncher.java"));
 		supportingFiles.add(new SupportingFile("supportFiles/pom.mustache", "", "pom.xml"));
